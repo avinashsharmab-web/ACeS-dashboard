@@ -1,0 +1,24 @@
+name: Update ACeS Data
+on:
+  schedule:
+    - cron: "30 13 * * *"   # Runs daily at 7:00 PM IST (13:30 UTC)
+  workflow_dispatch:        # Adds a manual "Run workflow" button on GitHub mobile app
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install yfinance pandas
+      - run: python fetch_aces_data.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add aces_data.json
+          git diff --cached --quiet || git commit -m "Auto-update ACeS data"
+          git push
